@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Travel Agency - 여행계획 발표 리허설</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'Malgun Gothic', sans-serif;
+    background: #f4f1ea;
+    color: #2a2a2a;
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .container {
+    background: white;
+    max-width: 720px;
+    width: 100%;
+    border-radius: 12px;
+    padding: 32px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    margin-top: 20px;
+  }
+  h1 { font-size: 28px; margin-bottom: 8px; color: #b8452e; }
+  h2 { font-size: 22px; margin-bottom: 16px; color: #2a5f7e; }
+  .subtitle { color: #666; margin-bottom: 24px; font-size: 14px; }
+  
+  .screen { display: none; }
+  .screen.active { display: block; }
+  
+  label { display: block; margin: 12px 0 6px; font-weight: 600; font-size: 14px; }
+  input[type="text"], select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid #ddd;
+    border-radius: 6px;
+    font-size: 16px;
+    font-family: inherit;
+  }
+  input[type="text"]:focus, select:focus {
+    outline: none;
+    border-color: #2a5f7e;
+  }
+  
+  button {
+    background: #2a5f7e;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 8px 8px 8px 0;
+    font-family: inherit;
+  }
+  button:hover { background: #1e4a63; }
+  button:disabled { background: #aaa; cursor: not-allowed; }
+  button.secondary { background: #e8e4dc; color: #333; }
+  button.secondary:hover { background: #d8d4cc; }
+  button.danger { background: #b8452e; }
+  button.danger:hover { background: #962918; }
+  
+  .difficulty-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .diff-btn {
+    padding: 16px 8px;
+    text-align: center;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    cursor: pointer;
+    background: white;
+    transition: all 0.2s;
+  }
+  .diff-btn:hover { border-color: #2a5f7e; }
+  .diff-btn.selected {
+    border-color: #2a5f7e;
+    background: #e8f0f4;
+  }
+  .diff-btn .label { font-weight: 700; font-size: 16px; display: block; margin-bottom: 4px; }
+  .diff-btn .desc { font-size: 12px; color: #666; }
+  
+  .card {
+    background: linear-gradient(135deg, #fff9ed, #fef3d8);
+    border: 2px solid #e8c77a;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0;
+    position: relative;
+  }
+  .card::before {
+    content: "🛫";
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    font-size: 28px;
+  }
+  .card-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #8b5e00;
+    margin-bottom: 12px;
+    border-bottom: 2px dashed #e8c77a;
+    padding-bottom: 8px;
+  }
+  .card-field {
+    margin: 8px 0;
+    font-size: 15px;
+  }
+  .card-field strong { color: #8b5e00; display: inline-block; min-width: 100px; }
+  .card-note {
+    background: rgba(255,255,255,0.6);
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-top: 12px;
+    font-style: italic;
+    border-left: 3px solid #b8452e;
+  }
+  
+  .timer {
+    font-size: 48px;
+    font-weight: 800;
+    color: #2a5f7e;
+    text-align: center;
+    margin: 20px 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer.warning { color: #d47500; }
+  .timer.danger { color: #b8452e; animation: pulse 0.5s infinite; }
+  @keyframes pulse { 50% { opacity: 0.5; } }
+  
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #eee;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 10px 0;
+  }
+  .progress-fill {
+    height: 100%;
+    background: #2a5f7e;
+    transition: width 1s linear;
+  }
+  
+  .templates {
+    background: #f0f7fa;
+    border-left: 4px solid #2a5f7e;
+    padding: 16px;
+    border-radius: 6px;
+    margin: 16px 0;
+  }
+  .templates h3 {
+    font-size: 14px;
+    color: #2a5f7e;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .templates ul { list-style: none; font-size: 14px; }
+  .templates li { padding: 4px 0; color: #444; }
+  .templates li::before { content: "💬 "; margin-right: 4px; }
+  
+  .recording-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fee;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    color: #b8452e;
+    font-weight: 600;
+  }
+  .recording-dot {
+    width: 10px;
+    height: 10px;
+    background: #b8452e;
+    border-radius: 50%;
+    animation: blink 1s infinite;
+  }
+  @keyframes blink { 50% { opacity: 0.3; } }
+  
+  .checklist { margin: 20px 0; }
+  .checklist-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: #f9f7f2;
+    border-radius: 6px;
+    margin: 8px 0;
+    cursor: pointer;
+  }
+  .checklist-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+  }
+  
+  .result-box {
+    background: #f0f7fa;
+    padding: 20px;
+    border-radius: 8px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .result-emoji { font-size: 60px; margin: 10px 0; }
+  
+  .student-info {
+    font-size: 13px;
+    color: #666;
+    padding: 8px 12px;
+    background: #f5f5f5;
+    border-radius: 6px;
+    margin-bottom: 16px;
+  }
+  
+  .round-counter {
+    float: right;
+    background: #2a5f7e;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  
+  audio { width: 100%; margin: 10px 0; }
+  
+  @media (max-width: 600px) {
+    .container { padding: 20px; }
+    h1 { font-size: 22px; }
+    .timer { font-size: 36px; }
+    .difficulty-group { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- ========== SCREEN 1: INTRO ========== -->
+<div id="screen-intro" class="screen active">
+  <h1>🌏 Travel Agency</h1>
+  <p class="subtitle">여행계획 발표 리허설 게임 · L4 The Joy of Traveling</p>
+  
+  <label for="className">Class / Number / Name</label>
+  <input type="text" id="className" placeholder="예: 1-3 15번 김민수">
+  
+  <label>Choose Difficulty</label>
+  <div class="difficulty-group">
+    <div class="diff-btn" data-diff="easy">
+      <span class="label">🟢 Easy</span>
+      <span class="desc">조건 2개<br>템플릿 전면 노출</span>
+    </div>
+    <div class="diff-btn selected" data-diff="normal">
+      <span class="label">🟡 Normal</span>
+      <span class="desc">조건 4개<br>템플릿 키워드만</span>
+    </div>
+    <div class="diff-btn" data-diff="hard">
+      <span class="label">🔴 Hard</span>
+      <span class="desc">조건 전체<br>템플릿 없음</span>
+    </div>
+  </div>
+  
+  <button onclick="startGame()">Start! 🚀</button>
+</div>
+
+<!-- ========== SCREEN 2: CARD REVEAL ========== -->
+<div id="screen-card" class="screen">
+  <div class="round-counter">Round <span id="roundNum">1</span></div>
+  <h2>📇 A customer has arrived!</h2>
+  <p class="subtitle">Read the card and plan your presentation.</p>
+  
+  <div class="card" id="customerCard"></div>
+  
+  <div class="timer" id="prepTimer">1:00</div>
+  <div class="progress-bar"><div class="progress-fill" id="prepProgress" style="width:100%"></div></div>
+  <p class="subtitle" style="text-align:center">⏱ Preparation time</p>
+  
+  <button onclick="goToPresentation()">Ready! Start presenting →</button>
+</div>
+
+<!-- ========== SCREEN 3: PRESENTATION ========== -->
+<div id="screen-present" class="screen">
+  <div class="round-counter">Round <span id="roundNum2">1</span></div>
+  <h2>🎤 Your turn to present</h2>
+  
+  <div class="card" id="customerCardSmall" style="padding:16px; font-size:13px;"></div>
+  
+  <div class="timer" id="presentTimer">1:30</div>
+  <div class="progress-bar"><div class="progress-fill" id="presentProgress" style="width:100%"></div></div>
+  
+  <div style="text-align:center; margin:16px 0;">
+    <span class="recording-indicator" id="recIndicator" style="display:none;">
+      <span class="recording-dot"></span> Recording...
+    </span>
+  </div>
+  
+  <div class="templates" id="templatesBox">
+    <h3>💡 Useful Expressions</h3>
+    <ul id="templatesList"></ul>
+  </div>
+  
+  <button onclick="stopPresentation()" class="danger">Done 🎯</button>
+</div>
+
+<!-- ========== SCREEN 4: SELF-CHECK ========== -->
+<div id="screen-check" class="screen">
+  <h2>✅ Self Check</h2>
+  <p class="subtitle">Check what you did well!</p>
+  
+  <div class="checklist">
+    <label class="checklist-item"><input type="checkbox" id="chk1"> I described the destination with <strong>3+ details</strong> (location, features, things to see)</label>
+    <label class="checklist-item"><input type="checkbox" id="chk2"> I mentioned <strong>schedule, transportation, and activities</strong></label>
+    <label class="checklist-item"><input type="checkbox" id="chk3"> I spoke for about <strong>1 minute 30 seconds</strong></label>
+    <label class="checklist-item"><input type="checkbox" id="chk4"> I addressed the customer's <strong>special note</strong></label>
+    <label class="checklist-item"><input type="checkbox" id="chk5"> I used at least <strong>3 new expressions</strong> from L4</label>
+  </div>
+  
+  <button onclick="goToResult()">See Result →</button>
+</div>
+
+<!-- ========== SCREEN 5: RESULT ========== -->
+<div id="screen-result" class="screen">
+  <div class="round-counter">Round <span id="roundNum3">1</span></div>
+  <h2>🎉 Customer Reaction</h2>
+  
+  <div class="result-box">
+    <div class="result-emoji" id="resultEmoji">😊</div>
+    <p id="resultMessage" style="font-size:18px; font-weight:600;"></p>
+    <p style="margin-top:12px;">Score this round: <strong id="roundScore">0</strong> / 5 ✓</p>
+  </div>
+  
+  <div id="audioPlaybackBox" style="display:none;">
+    <p style="font-weight:600; margin:16px 0 8px;">📼 Your recording:</p>
+    <audio id="audioPlayback" controls></audio>
+    <p class="subtitle">파일이 자동으로 다운로드되었습니다. 구글 클래스룸에 제출하세요.</p>
+  </div>
+  
+  <button onclick="nextCustomer()">Next Customer →</button>
+  <button onclick="endSession()" class="secondary">End Session</button>
+</div>
+
+<!-- ========== SCREEN 6: END ========== -->
+<div id="screen-end" class="screen">
+  <h1>🏁 Great work!</h1>
+  <div class="student-info" id="finalInfo"></div>
+  <div class="result-box">
+    <p style="font-size:20px;">You completed <strong id="totalRounds">0</strong> rounds</p>
+    <p style="margin-top:8px;">Total self-check score: <strong id="totalScore">0</strong></p>
+  </div>
+  <p style="margin:20px 0;">Now you're ready for the real performance test! 🎤✨</p>
+  <button onclick="location.reload()">Play Again</button>
+</div>
+
+</div>
+
+<script>
+// ============================================================
+// 손님 카드 데이터 (교사가 수정 가능)
+// ============================================================
+const CUSTOMER_CARDS = [
+  {
+    name: "Minji", age: 15, with: "her younger brother (age 10)",
+    duration: "3 days", budget: "about $500",
+    loves: "K-pop, shopping, cute cafes",
+    hates: "spicy food, long walks",
+    hint: "a city in Korea",
+    note: "Please make it fun for my brother too!"
+  },
+  {
+    name: "Mr. & Mrs. Tanaka", age: "50s", with: "each other (couple)",
+    duration: "5 days", budget: "about $2,000",
+    loves: "history, traditional food, quiet places",
+    hates: "theme parks, crowded spots",
+    hint: "somewhere in Asia",
+    note: "We want to relax, not rush."
+  },
+  {
+    name: "Alex", age: 14, with: "his dad",
+    duration: "2 days", budget: "about $300",
+    loves: "the beach, seafood, photos",
+    hates: "swimming (he can't swim!)",
+    hint: "a Korean island",
+    note: "My dad works too much. I want him to smile."
+  },
+  {
+    name: "Emma", age: 16, with: "2 best friends",
+    duration: "3 days", budget: "about $400",
+    loves: "photos, cafes, the ocean",
+    hates: "very spicy food",
+    hint: "a coastal city in Korea",
+    note: "We want lots of Instagram spots!"
+  },
+  {
+    name: "The Kim Family", age: "parents 40s, kids 7 and 10", with: "family of 4",
+    duration: "4 days", budget: "about $3,000",
+    loves: "theme parks, kids activities, food",
+    hates: "too much walking",
+    hint: "a country in Asia (not Korea)",
+    note: "The kids get bored easily. Keep it exciting!"
+  },
+  {
+    name: "Lisa", age: 15, with: "her mom",
+    duration: "3 days", budget: "about $800",
+    loves: "food, shopping, city lights",
+    hates: "hot weather",
+    hint: "a city in Southeast Asia",
+    note: "Mom loves luxury, but I love street food!"
+  },
+  {
+    name: "Jake", age: 14, with: "his class (school trip)",
+    duration: "2 days", budget: "about $200",
+    loves: "history, old buildings",
+    hates: "boring tours",
+    hint: "a historic city in Korea",
+    note: "Make history fun, please!"
+  },
+  {
+    name: "Ana", age: 16, with: "alone (first solo trip!)",
+    duration: "5 days", budget: "only $600 (tight!)",
+    loves: "museums, cafes, walking",
+    hates: "expensive restaurants",
+    hint: "a city in Europe",
+    note: "It's my first solo trip. Keep me safe!"
+  },
+  {
+    name: "Tom & Sam", age: "14 and 16", with: "brothers",
+    duration: "2 days", budget: "about $400",
+    loves: "surfing, the ocean, BBQ",
+    hates: "museums, shopping",
+    hint: "a beach city in Korea",
+    note: "We want action, not sightseeing!"
+  },
+  {
+    name: "Ms. Park", age: "30s", with: "3 friends from work",
+    duration: "5 days", budget: "about $1,500 each",
+    loves: "food, massage, night markets",
+    hates: "early mornings",
+    hint: "a city in Southeast Asia",
+    note: "We're tired from work. Please pamper us."
+  },
+  {
+    name: "David", age: 15, with: "his family (parents + sister)",
+    duration: "6 days", budget: "about $4,000",
+    loves: "animals, beaches, nature",
+    hates: "seasickness (boats are hard)",
+    hint: "a country in Oceania",
+    note: "My sister loves koalas. Can we see them?"
+  },
+  {
+    name: "Sophia", age: 14, with: "her aunt",
+    duration: "4 days", budget: "about $1,200",
+    loves: "art, gelato, fashion",
+    hates: "crowded subways",
+    hint: "a city in Europe",
+    note: "My aunt is an artist. Show us beauty!"
+  },
+  {
+    name: "Mark", age: 16, with: "his grandfather",
+    duration: "3 days", budget: "about $900",
+    loves: "food, night views, history",
+    hates: "long flights",
+    hint: "a city in East Asia",
+    note: "Grandpa walks slowly. Plan easy days."
+  },
+  {
+    name: "Yuna", age: 15, with: "her best friend",
+    duration: "2 days", budget: "about $250",
+    loves: "stars, mountains, ramyeon",
+    hates: "crowded places",
+    hint: "a small city in Korea",
+    note: "We just want peace and good food."
+  },
+  {
+    name: "Chris", age: 14, with: "his dad and older sister",
+    duration: "5 days", budget: "about $3,500",
+    loves: "musicals, shopping, burgers",
+    hates: "quiet places",
+    hint: "a big city in North America",
+    note: "My sister wants Broadway!"
+  },
+  {
+    name: "Hana", age: 16, with: "3 friends",
+    duration: "4 days", budget: "about $1,000",
+    loves: "kimono, temples, matcha",
+    hates: "very hot weather",
+    hint: "a traditional city in Japan",
+    note: "We want photos in kimono!"
+  },
+  {
+    name: "Ryan", age: 15, with: "his class (school trip)",
+    duration: "2 days", budget: "about $250",
+    loves: "traditional houses, local food",
+    hates: "long bus rides",
+    hint: "a traditional city in Korea",
+    note: "Can we try bibimbap where it was born?"
+  },
+  {
+    name: "Nina", age: 14, with: "her mom",
+    duration: "6 days", budget: "about $2,500",
+    loves: "museums, afternoon tea, gardens",
+    hates: "rainy cold weather",
+    hint: "a city in the UK",
+    note: "Mom loves the royal family!"
+  },
+  {
+    name: "Leo", age: 16, with: "2 friends",
+    duration: "3 days", budget: "about $350",
+    loves: "sunrise, mountains, spicy food",
+    hates: "staying indoors",
+    hint: "an east coast city in Korea",
+    note: "We want to see the first sunrise of the year!"
+  },
+  {
+    name: "Grace", age: 15, with: "her younger sister (age 11)",
+    duration: "4 days", budget: "about $900",
+    loves: "night markets, bubble tea, crafts",
+    hates: "boring restaurants",
+    hint: "a city in East Asia (not Japan or Korea)",
+    note: "My sister has never been abroad. Make it magical!"
+  }
+];
+
+// ============================================================
+// 난이도별 노출 필드
+// ============================================================
+const DIFFICULTY_FIELDS = {
+  easy:   ['name', 'duration', 'hint'],
+  normal: ['name', 'with', 'duration', 'loves', 'hint'],
+  hard:   ['name', 'age', 'with', 'duration', 'budget', 'loves', 'hates', 'hint', 'note']
+};
+
+// ============================================================
+// 유용 표현 템플릿
+// ============================================================
+const TEMPLATES = {
+  easy: [
+    "I recommend ___.",
+    "You should visit ___.",
+    "On day 1, you can ___.",
+    "The best way to get there is ___.",
+    "You will love ___ because ___.",
+    "For food, try ___.",
+    "I think you'll enjoy ___.",
+    "Don't forget to ___."
+  ],
+  normal: [
+    "recommend / suggest",
+    "on day 1 / 2 / 3",
+    "take the bus / train / plane",
+    "because you love ___",
+    "don't worry about ___"
+  ],
+  hard: []
+};
+
+// ============================================================
+// 상태 관리
+// ============================================================
+let state = {
+  studentName: "",
+  difficulty: "normal",
+  round: 0,
+  totalScore: 0,
+  currentCard: null,
+  prepTimerId: null,
+  presentTimerId: null,
+  mediaRecorder: null,
+  audioChunks: [],
+  audioUrl: null
+};
+
+// ============================================================
+// 난이도 버튼 선택
+// ============================================================
+document.querySelectorAll('.diff-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.difficulty = btn.dataset.diff;
+  });
+});
+
+// ============================================================
+// 화면 전환
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ============================================================
+// 게임 시작
+// ============================================================
+function startGame() {
+  const name = document.getElementById('className').value.trim();
+  if (!name) {
+    alert('Please enter your class / number / name!');
+    return;
+  }
+  state.studentName = name;
+  state.round = 0;
+  state.totalScore = 0;
+  nextCustomer();
+}
+
+// ============================================================
+// 다음 손님 = 카드 공개 화면
+// ============================================================
+function nextCustomer() {
+  state.round++;
+  state.audioChunks = [];
+  state.audioUrl = null;
+  
+  // 랜덤 카드 선택
+  state.currentCard = CUSTOMER_CARDS[Math.floor(Math.random() * CUSTOMER_CARDS.length)];
+  
+  // 라운드 표시
+  document.querySelectorAll('[id^=roundNum]').forEach(el => el.textContent = state.round);
+  
+  // 카드 렌더링
+  renderCard('customerCard', state.currentCard, state.difficulty);
+  
+  // 체크박스 리셋
+  for (let i = 1; i <= 5; i++) {
+    document.getElementById('chk' + i).checked = false;
+  }
+  
+  showScreen('screen-card');
+  startPrepTimer();
+}
+
+// ============================================================
+// 카드 렌더링
+// ============================================================
+function renderCard(elementId, card, difficulty) {
+  const fields = DIFFICULTY_FIELDS[difficulty];
+  const el = document.getElementById(elementId);
+  
+  const fieldLabels = {
+    name: 'Name',
+    age: 'Age',
+    with: 'Traveling with',
+    duration: 'Duration',
+    budget: 'Budget',
+    loves: 'Loves',
+    hates: 'Dislikes',
+    hint: 'Destination hint'
+  };
+  
+  let html = `<div class="card-title">Customer Profile</div>`;
+  
+  fields.forEach(f => {
+    if (f === 'note') return; // note는 따로
+    if (card[f]) {
+      html += `<div class="card-field"><strong>${fieldLabels[f]}:</strong> ${card[f]}</div>`;
+    }
+  });
+  
+  if (fields.includes('note') && card.note) {
+    html += `<div class="card-note">"${card.note}"</div>`;
+  }
+  
+  el.innerHTML = html;
+}
+
+// ============================================================
+// 준비 타이머 (60초)
+// ============================================================
+function startPrepTimer() {
+  let remaining = 60;
+  const timerEl = document.getElementById('prepTimer');
+  const progressEl = document.getElementById('prepProgress');
+  
+  clearInterval(state.prepTimerId);
+  
+  const update = () => {
+    const min = Math.floor(remaining / 60);
+    const sec = remaining % 60;
+    timerEl.textContent = `${min}:${sec.toString().padStart(2,'0')}`;
+    progressEl.style.width = (remaining / 60 * 100) + '%';
+    
+    timerEl.classList.remove('warning', 'danger');
+    if (remaining <= 10) timerEl.classList.add('danger');
+    else if (remaining <= 20) timerEl.classList.add('warning');
+    
+    if (remaining <= 0) {
+      clearInterval(state.prepTimerId);
+      goToPresentation();
+    }
+    remaining--;
+  };
+  update();
+  state.prepTimerId = setInterval(update, 1000);
+}
+
+// ============================================================
+// 발표 화면 이동
+// ============================================================
+function goToPresentation() {
+  clearInterval(state.prepTimerId);
+  
+  // 작은 카드 렌더링 (발표 중에도 카드 참고 가능)
+  renderCard('customerCardSmall', state.currentCard, state.difficulty);
+  
+  // 템플릿 렌더링
+  renderTemplates();
+  
+  showScreen('screen-present');
+  startPresentTimer();
+  startRecording();
+}
+
+// ============================================================
+// 템플릿 렌더링
+// ============================================================
+function renderTemplates() {
+  const box = document.getElementById('templatesBox');
+  const list = document.getElementById('templatesList');
+  const tpls = TEMPLATES[state.difficulty];
+  
+  if (tpls.length === 0) {
+    box.style.display = 'none';
+    return;
+  }
+  box.style.display = 'block';
+  list.innerHTML = tpls.map(t => `<li>${t}</li>`).join('');
+}
+
+// ============================================================
+// 발표 타이머 (1분 30초)
+// ============================================================
+function startPresentTimer() {
+  let remaining = 90;
+  const timerEl = document.getElementById('presentTimer');
+  const progressEl = document.getElementById('presentProgress');
+  
+  clearInterval(state.presentTimerId);
+  
+  const update = () => {
+    const min = Math.floor(remaining / 60);
+    const sec = remaining % 60;
+    timerEl.textContent = `${min}:${sec.toString().padStart(2,'0')}`;
+    progressEl.style.width = (remaining / 90 * 100) + '%';
+    
+    timerEl.classList.remove('warning', 'danger');
+    if (remaining <= 15) timerEl.classList.add('danger');
+    else if (remaining <= 30) timerEl.classList.add('warning');
+    
+    if (remaining <= 0) {
+      clearInterval(state.presentTimerId);
+      stopPresentation();
+    }
+    remaining--;
+  };
+  update();
+  state.presentTimerId = setInterval(update, 1000);
+}
+
+// ============================================================
+// 녹음 시작
+// ============================================================
+async function startRecording() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    state.mediaRecorder = new MediaRecorder(stream);
+    state.audioChunks = [];
+    
+    state.mediaRecorder.ondataavailable = e => {
+      if (e.data.size > 0) state.audioChunks.push(e.data);
+    };
+    
+    state.mediaRecorder.onstop = () => {
+      const blob = new Blob(state.audioChunks, { type: 'audio/webm' });
+      state.audioUrl = URL.createObjectURL(blob);
+      
+      // 자동 다운로드
+      const sanitized = state.studentName.replace(/[^a-zA-Z0-9가-힣\s\-_]/g, '_').replace(/\s+/g, '_');
+      const filename = `${sanitized}_round${state.round}.webm`;
+      
+      const a = document.createElement('a');
+      a.href = state.audioUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      
+      // 마이크 정지
+      stream.getTracks().forEach(t => t.stop());
+    };
+    
+    state.mediaRecorder.start();
+    document.getElementById('recIndicator').style.display = 'inline-flex';
+  } catch (err) {
+    console.error('Recording failed:', err);
+    alert('마이크 접근이 거부되었습니다. 녹음 없이 진행합니다.\n(' + err.message + ')');
+  }
+}
+
+// ============================================================
+// 발표 종료
+// ============================================================
+function stopPresentation() {
+  clearInterval(state.presentTimerId);
+  document.getElementById('recIndicator').style.display = 'none';
+  
+  if (state.mediaRecorder && state.mediaRecorder.state === 'recording') {
+    state.mediaRecorder.stop();
+  }
+  
+  showScreen('screen-check');
+}
+
+// ============================================================
+// 결과 화면
+// ============================================================
+function goToResult() {
+  let score = 0;
+  for (let i = 1; i <= 5; i++) {
+    if (document.getElementById('chk' + i).checked) score++;
+  }
+  
+  state.totalScore += score;
+  document.getElementById('roundScore').textContent = score;
+  
+  // 손님 반응
+  const reactions = {
+    5: { emoji: '🤩', msg: "Wow! Perfect plan! I'm booking right now!" },
+    4: { emoji: '😊', msg: "Great job! I'm really interested!" },
+    3: { emoji: '🙂', msg: "Not bad. I'll think about it." },
+    2: { emoji: '🤔', msg: "Hmm... I'm not sure yet." },
+    1: { emoji: '😐', msg: "I need to hear more details." },
+    0: { emoji: '😴', msg: "Were you really trying?" }
+  };
+  const r = reactions[score] || reactions[0];
+  document.getElementById('resultEmoji').textContent = r.emoji;
+  document.getElementById('resultMessage').textContent = r.msg;
+  
+  // 녹음 플레이백
+  if (state.audioUrl) {
+    document.getElementById('audioPlaybackBox').style.display = 'block';
+    document.getElementById('audioPlayback').src = state.audioUrl;
+  } else {
+    document.getElementById('audioPlaybackBox').style.display = 'none';
+  }
+  
+  showScreen('screen-result');
+}
+
+// ============================================================
+// 세션 종료
+// ============================================================
+function endSession() {
+  document.getElementById('totalRounds').textContent = state.round;
+  document.getElementById('totalScore').textContent = state.totalScore;
+  document.getElementById('finalInfo').textContent = `${state.studentName} · Difficulty: ${state.difficulty.toUpperCase()}`;
+  showScreen('screen-end');
+}
+</script>
+
+</body>
+</html>
